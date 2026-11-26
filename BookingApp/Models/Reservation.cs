@@ -1,6 +1,8 @@
 namespace BookingApp.Models;
 
 using BookingApp.Mementos;
+using BookingApp.States;
+using BookingApp.Visitors;
 
 /// <summary>
 /// Представляє бронювання столика.
@@ -10,6 +12,8 @@ using BookingApp.Mementos;
 /// </remarks>
 public class Reservation
 {
+    private IReservationState _state = new ConfirmedReservationState();
+
     /// <summary>
     /// Отримує або задає унікальний ідентифікатор бронювання.
     /// </summary>
@@ -38,7 +42,33 @@ public class Reservation
     /// <summary>
     /// Отримує або задає значення, що показує, чи бронювання активне.
     /// </summary>
-    public bool IsActive { get; set; } = true;
+    public bool IsActive
+    {
+        get => _state.IsActive;
+        set => _state = value
+            ? new ConfirmedReservationState()
+            : CancelledReservationState.Instance;
+    }
+
+    /// <summary>
+    /// Назва поточного стану бронювання.
+    /// </summary>
+    public string Status => _state.Name;
+
+    /// <summary>
+    /// Передає об'єкт відвідувачу для виконання зовнішньої операції.
+    /// </summary>
+    public void Accept(IReservationVisitor visitor)
+    {
+        ArgumentNullException.ThrowIfNull(visitor);
+        visitor.Visit(this);
+    }
+
+    internal void SetState(IReservationState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        _state = state;
+    }
 
     /// <summary>
     /// Створює незмінний знімок значущого стану поточного бронювання.
@@ -71,10 +101,6 @@ public class Reservation
     public void CancelReservation()
     {
         Console.WriteLine($"[Reservation.CancelReservation] Викликано для броні Id={Id}");
-        IsActive = false;
-        if (ReservedTable != null)
-        {
-            ReservedTable.MarkAsAvailable();
-        }
+        _state.Cancel(this);
     }
 }

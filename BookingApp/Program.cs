@@ -14,6 +14,9 @@ using BookingApp.Iterators;
 using BookingApp.Mediators;
 using BookingApp.Mementos;
 using BookingApp.Observers;
+using BookingApp.Strategies;
+using BookingApp.Templates;
+using BookingApp.Visitors;
 
 namespace BookingApp
 {
@@ -102,7 +105,7 @@ namespace BookingApp
                 Console.WriteLine(
                     $"Бронювання №{reservation.Id}: {reservation.Client?.FullName}, " +
                     $"столик №{reservation.ReservedTable?.Id}, час {reservation.StartTime}, " +
-                    $"статус {(reservation.IsActive ? "активне" : "скасоване")}.");
+                    $"статус: {reservation.Status}.");
             }
 
             Console.WriteLine("\n=== ТЕСТУВАННЯ MEMENTO ТА OBSERVER ===\n");
@@ -122,6 +125,36 @@ namespace BookingApp
                         new ReservationEvent(ReservationEventType.Restored, reservation));
                 }
             }
+
+            Console.WriteLine("\n=== ТЕСТУВАННЯ STRATEGY ===\n");
+
+            if (restaurant.Reservations.Count > 0)
+            {
+                Reservation reservation = restaurant.Reservations.CreateIterator().Next();
+                const decimal hourlyRate = 500m;
+                ReservationPricing standardPricing = new(new StandardPricingStrategy());
+                ReservationPricing premiumPricing = new(new PremiumPricingStrategy());
+                Console.WriteLine(
+                    $"Стандартний тариф: {standardPricing.CalculatePrice(reservation, hourlyRate):C}");
+                Console.WriteLine(
+                    $"Преміальний тариф: {premiumPricing.CalculatePrice(reservation, hourlyRate):C}");
+            }
+
+            Console.WriteLine("\n=== ТЕСТУВАННЯ TEMPLATE METHOD ===\n");
+            Console.WriteLine(new ActiveReservationsReport().Generate(restaurant.Reservations));
+
+            Console.WriteLine("\n=== ТЕСТУВАННЯ VISITOR ===\n");
+            ReservationStatisticsVisitor statisticsVisitor = new();
+            IReservationIterator statisticsIterator = restaurant.Reservations.CreateIterator();
+            while (statisticsIterator.HasNext())
+            {
+                statisticsIterator.Next().Accept(statisticsVisitor);
+            }
+
+            Console.WriteLine(
+                $"Усього бронювань: {statisticsVisitor.TotalCount}; " +
+                $"активних: {statisticsVisitor.ActiveCount}; " +
+                $"скасованих: {statisticsVisitor.CancelledCount}.");
 
             Console.ReadLine();
         }
