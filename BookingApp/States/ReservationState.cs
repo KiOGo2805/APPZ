@@ -58,10 +58,6 @@ public sealed class CancelledReservationState : IReservationState
     /// </summary>
     public static CancelledReservationState Instance { get; } = new();
 
-    private CancelledReservationState()
-    {
-    }
-
     /// <inheritdoc />
     public bool IsActive => false;
 
