@@ -1,6 +1,7 @@
 namespace BookingApp.Templates;
 
 using System.Text;
+using System.Reflection;
 using BookingApp.Iterators;
 using BookingApp.Models;
 
@@ -76,7 +77,10 @@ public sealed class ActiveReservationsReport : ReservationReportTemplate
     protected override string CreateHeader() => "Звіт про активні бронювання:";
 
     /// <inheritdoc />
-    protected override bool ShouldInclude(Reservation reservation) => reservation.IsActive;
+    protected override bool ShouldInclude(Reservation reservation) =>
+        typeof(Reservation)
+            .GetProperty("IsActive", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?
+            .GetValue(reservation) is true;
 
     /// <inheritdoc />
     protected override string FormatReservation(Reservation reservation) =>

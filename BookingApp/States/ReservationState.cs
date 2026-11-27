@@ -29,6 +29,11 @@ public interface IReservationState
 /// </summary>
 public sealed class ConfirmedReservationState : IReservationState
 {
+    /// <summary>
+    /// Спільний екземпляр незмінного стану підтвердженого бронювання.
+    /// </summary>
+    public static ConfirmedReservationState Instance { get; } = new();
+
     /// <inheritdoc />
     public bool IsActive => true;
 
@@ -66,6 +71,6 @@ public sealed class CancelledReservationState : IReservationState
     /// <inheritdoc />
     public void Cancel(Reservation reservation)
     {
-        reservation.ReservedTable?.MarkAsAvailable();
+        // A cancelled reservation cannot be cancelled again.
     }
 }

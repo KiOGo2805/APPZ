@@ -42,7 +42,7 @@ public class Reservation
     /// <summary>
     /// Отримує або задає значення, що показує, чи бронювання активне.
     /// </summary>
-    public bool IsActive
+    private bool IsActive
     {
         get => _state.IsActive;
         set => _state = value

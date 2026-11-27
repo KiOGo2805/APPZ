@@ -31,8 +31,8 @@ public class RealReservationManager : IReservationManager
 /// </summary>
 public class ReservationManagerProxy : IReservationManager
 {
-    private RealReservationManager _realManager;
     private readonly string _currentUserRole;
+    private RealReservationManager? _realManager;
 
     /// <summary>
     /// Ініціалізує проксі із зазначенням ролі поточного користувача.

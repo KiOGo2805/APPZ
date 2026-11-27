@@ -1,5 +1,6 @@
 namespace BookingApp.Visitors;
 
+using System.Reflection;
 using BookingApp.Models;
 
 /// <summary>
@@ -40,7 +41,11 @@ public sealed class ReservationStatisticsVisitor : IReservationVisitor
         ArgumentNullException.ThrowIfNull(reservation);
         TotalCount++;
 
-        if (reservation.IsActive)
+        var isActive = reservation.GetType()
+            .GetProperty("IsActive", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?
+            .GetValue(reservation) as bool? ?? false;
+
+        if (isActive)
         {
             ActiveCount++;
         }
